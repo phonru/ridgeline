@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C3b1ikaUK5HKxBpI3p4c3bGxQnrGeCsRo/BHQkKdfoE=' 'sha256-6AY41Ci37PHfM6pP7kJxwVHNu5x4zSZFRV6969v4F+4=' 'sha256-r8qVUeeFd04QkFd8EbvIjVhHHOT1wr1VlSgTfN1EuHE=' 'sha256-mLATBqBJwJdlFaZod7zB959aJKO8bzNCBb9PQGm3S4I=' 'sha256-4mtyj9n8kBowy9UwemKq3zbF6T550PO7IZZSXHcGkPU=' 'sha256-fWUM0GDCYRyiooZge4Ft+6+k2ESTPFzU8XhGQsSNrbM=' 'sha256-RO+EuVGdG6DvYjHNLYnqtCCNIKI2apBToAgzSGf+VDw='; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>等程 · GPX 定距拆分</title>
+<style>
+:root{--dark:#173637;--brand:#105a56;--line:#d6ded9;--text:#526e6c;--accent:#b9471b;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f2;font:14px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;color:var(--dark);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.wrap{width:min(93%,1450px);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap,.logo,nav,.info,.actions,.actions label,.trail,.head,.legend,.row,.together,.controls,.list label,#buttons{display:flex;align-items:center;gap:10px}
+header .wrap{height:69px;gap:18px}
+.logo{font-size:22px;font-weight:700;letter-spacing:.06em;color:var(--brand)}
+.slogan{color:var(--text);border-left:1px solid var(--line);padding-left:16px}
+nav{margin-left:auto}
+button,.open,select,input{font:inherit;font-size:13px;color:inherit;background:white;min-width:0;padding:7px 12px;min-height:36px;border:1px solid #cbd6d1;border-radius:8px;box-shadow:0 1px 2px #18232208}
+button,.open,select{cursor:pointer}button,.open{white-space:nowrap;font-weight:600}
+button:hover{background:#edf4f0}
+button:disabled{cursor:default;opacity:.5}
+:is(button,input,select):focus-visible,.open:focus-within{outline:3px solid #df7c49;outline-offset:2px}
+.open{background:var(--brand);color:white;border-color:var(--brand);padding-inline:18px;position:relative;overflow:hidden}
+.open:hover{background:#123f40}
+.open input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+#help,#close{color:var(--text);box-shadow:none;border-color:transparent}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,2.25vw,34px);line-height:1.35;margin-top:7px;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{font-size:17px}h3{font-size:14px}
+.info,.head,.row{justify-content:space-between;flex-wrap:wrap}
+.info{margin:23px 0 19px;gap:16px;align-items:flex-end}
+.info>div:first-child{min-width:0;max-width:100%}
+.trail{font-size:13px;color:var(--text);flex-wrap:wrap}
+#type{font-size:12px;padding:2px 8px;border-radius:5px;background:#dfece5;color:#245d54;font-weight:600}
+.actions{gap:7px;flex-wrap:wrap}
+.actions label,.list label{font-size:13px;color:var(--text)}
+.actions input,.actions select,.list select{font-weight:600;color:var(--dark)}
+.actions input{font-size:14px;width:84px;text-align:right}
+.actions #zip{margin-left:6px}
+#tracks{max-width:180px}
+#dash{display:grid;gap:17px;padding-bottom:25px}
+.overview,.detail,.list{background:var(--paper);border:1px solid var(--line);border-radius:13px;min-width:0;box-shadow:0 3px 5px #2c483607}
+.overview{padding:19px 23px 14px}
+#distance{font-size:16px;font-weight:600;color:var(--brand)}
+.legend,.row,footer{font-size:12px;color:var(--text)}
+.legend{gap:19px;flex-wrap:wrap}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend span:before{content:'';height:10px;width:15px;background:#ffbf92;border-radius:2px}
+.legend span:nth-child(2):before{background:none;border-right:2px dashed #bc4627;width:0;height:13px}
+.legend span:last-child:before{background:repeating-linear-gradient(135deg,#e6e9e5 0 3px,#b8c9c1 3px 4px)}
+#wide,#zoom{position:relative;margin:11px 0 5px;min-width:0}
+#wide{cursor:crosshair;touch-action:pan-y}
+#zoom{cursor:crosshair;touch-action:pan-y}
+#cursor{width:100%;display:block;margin:0;min-height:18px;height:18px;padding:0;accent-color:#1c6f68;cursor:pointer;box-shadow:none}
+.probe{font-size:12px;color:var(--text);display:grid;gap:4px}
+#position{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.probe input:focus-visible{outline-offset:1px}
+#wide svg,#zoom svg,#outline svg,.mini svg{width:100%;display:block}
+#outline{display:grid;align-items:center;background:#f0f6f1;margin-top:10px;border:1px solid #dee8e1;border-radius:9px;overflow:hidden;height:190px}
+#outline svg{height:100%;max-height:185px}
+#selected{font-weight:600;color:var(--accent)}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) clamp(305px,26vw,387px);gap:17px}
+.detail{padding:19px 23px}
+#range{font-size:19px}
+.together{flex-wrap:wrap}
+#piece,#count{font-size:12px;color:var(--text);font-weight:500}
+.controls{gap:6px}
+.controls button{padding:5px 10px;min-height:32px}
+#prev,#next{font:600 16px/1.2 Consolas,monospace}
+#single{color:var(--brand);border-color:#acc9bf}
+#numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:17px 0 21px;background:#f2f6f3;border-radius:9px;padding:13px 0}
+#numbers div{padding:0 15px;overflow-wrap:anywhere}
+#numbers div+div{border-left:1px solid #d4ded6}
+#numbers small,h3 small{color:var(--text);font-size:12px;font-weight:400}
+#numbers b{font-size:clamp(18px,1.6vw,23px);display:block;font-weight:600}
+h3 small{margin-left:7px}
+.plots{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:21px}
+#notes,#error{background:#fff4e8;color:#80522f;padding:11px 14px;border:1px solid #f1d9bc;font-size:13px;border-radius:8px;overflow-wrap:anywhere}
+#notes{margin-top:10px}#notes:empty{display:none}
+#error{margin-bottom:14px}
+.list{overflow:hidden;display:flex;flex-direction:column}
+.list>.head{padding:15px 16px}
+.list select{min-height:30px;padding:4px 8px}
+#list{border-top:1px solid var(--line);max-height:405px;overflow-y:auto;scrollbar-width:thin}
+.segment{display:grid;grid-template-columns:34px 1fr 27%;gap:9px;align-items:center;text-align:left;white-space:normal;padding:13px 15px;border:none;border-bottom:1px solid #e6ebe7;border-radius:0;width:100%}
+.segment strong{font-size:14px;font-weight:600}.segment small{font-size:12px;color:var(--text);font-weight:400;display:block}
+.segment .n{font:600 14px Consolas,monospace;color:#516e67}
+.segment[aria-current=true]{background:#fff2e7;box-shadow:inset 4px 0 #db642f}
+.segment[aria-current=true] .n{color:var(--accent)}
+.segment:focus-visible{outline-offset:-3px}
+.mini{color:#627f72;font-size:11px;text-align:center}
+dialog{color:var(--dark);width:min(525px,92%);border:none;border-radius:14px;padding:0}
+dialog::backdrop{background:#153135aa}
+dialog .head,#buttons{padding:15px 21px;border-bottom:1px solid var(--line)}
+#close{font-size:22px;line-height:1}
+#body{padding:20px 21px;color:#405b54}#body p+p,#body h3{margin-top:12px}#body h3:first-child{margin-top:0}#body h3{margin-bottom:5px}
+#buttons{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end}
+@media(max-width:1040px){
+ .wrap{width:95%}.lower{grid-template-columns:minmax(0,1fr) 290px}
+ .detail,.overview{padding:15px}.plots{gap:12px;grid-template-columns:1.4fr 1fr}
+ #numbers div{padding:0 9px}
+}
+@media(max-width:850px){
+ .lower{grid-template-columns:1fr}.list{max-height:390px}.segment{grid-template-columns:42px 1fr 92px}
+ .slogan{display:none}.info{margin-top:18px}
+}
+@media(max-width:610px){
+ .wrap{width:94%}header .wrap{height:auto;min-height:64px;gap:6px;flex-wrap:wrap;padding:9px 0}
+ .logo{font-size:19px;gap:5px}.logo svg{width:30px}
+ nav{gap:5px}nav button,.open{padding:6px 8px;font-size:12px}
+ .plots{grid-template-columns:1fr}
+ .info{gap:13px;margin-bottom:14px}
+ .actions{gap:5px;width:100%}.actions input{width:62px;padding:6px 8px}
+ .actions label{gap:5px;font-size:12px}.actions select{padding-inline:5px}
+ .actions #zip{margin-left:auto}
+ #switch{width:100%}#tracks{max-width:74%;flex:1}
+ #dash,.lower{gap:12px}.detail,.overview{padding:14px}
+ .legend{gap:12px;font-size:11px}.head{gap:7px}h2{font-size:16px}
+ #wide{margin:7px 0}#range{font-size:17px}
+ #numbers{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:13px;margin-block:12px;padding:10px}
+ #numbers div:nth-child(3){border-left:0}#numbers b{font-size:18px}
+ .controls{width:100%}#single{margin-left:auto}
+}
+
+</style>
+
+
+
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><svg width="41" height="37" viewBox="0 0 41 37" aria-hidden="true">
+  <circle cx="30" cy="10" r="6" fill="#ea692d"/><path d="M2 29 16 5l13 24Zm19-3 9-12 9 15" fill="none" stroke="#125b58" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m10 29 6-10 5 10" fill="none" stroke="#125b58" stroke-width="3"/></svg>等程</div>
+  <span class="slogan">GPX 定距拆分</span>
+  <nav><button id="help">计算说明</button><button id="reset">模拟轨迹</button>
+    <label class="open">打开 GPX<input id="file" type="file" accept=".gpx,application/gpx+xml" aria-label="打开 GPX 文件"></label>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="info">
+    <div><div class="trail"><span id="type"></span><span id="stats"></span></div><h1 id="title"></h1></div>
+    <div class="actions">
+      <label class="choice" hidden id="switch">选择轨迹<select id="tracks"></select></label>
+      <label>每段长度<input type="text" id="step" inputmode="decimal" value="10" maxlength="12" autocomplete="off"></label>
+      <select id="unit" aria-label="距离单位"><option value="km">公里</option><option value="mi">英里</option></select>
+      <button id="zip" class="open">全部下载 ZIP</button>
+    </div>
+  </section>
+  <div id="error" role="alert" hidden></div>
+  <section id="dash">
+    <section class="overview">
+      <div class="head"><div class="together"><h2>全程海拔</h2><span id="distance"></span></div>
+        <div class="legend"><span>选中区间</span><span>轨迹断口</span><span>无海拔数据</span></div>
+      </div>
+      <div id="wide" aria-label="全程海拔，点击选择分段"></div>
+      <div class="row"><span id="wideHelp"></span><span id="selected" role="status"></span></div>
+    </section>
+    <div class="lower">
+      <section class="detail">
+        <div class="head">
+          <div class="together"><h2 id="range"></h2><span id="piece"></span></div>
+          <div class="controls"><button id="prev" aria-label="上一段">←</button><button id="next" aria-label="下一段">→</button><button id="single">下载此段 GPX</button></div>
+        </div>
+        <div id="numbers"></div>
+        <div class="plots">
+          <div><h3>分段海拔 <small>横轴为累计距离</small></h3>
+            <div id="zoom"></div>
+            <div class="probe">
+              <input id="cursor" type="range" min="0" step="1" aria-label="逐点查看分段高度">
+              <output id="position" for="cursor"></output>
+            </div>
+          </div>
+          <div><h3>轨迹轮廓 <small>仅示意</small></h3><div id="outline"></div></div>
+        </div>
+        <div id="notes"></div>
+      </section>
+      <section class="list">
+        <div class="head"><h2>分段清单 <span id="count"></span></h2><label>跳到<select id="jump" aria-label="跳到分段"></select></label></div>
+        <div id="list" aria-label="分段选择"></div>
+      </section>
+    </div>
+    <footer><strong>只在本地计算。</strong> 下载的文件保留精确位置，只含轨迹和可用海拔。移除时间、扩展和原名称。请勿用于导航或判断通行条件。</footer>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dt">
+  <div class="head"><h2 id="dt"></h2><button id="close" aria-label="关闭">×</button></div>
+  <div id="body"></div>
+  <div id="buttons"></div>
+</dialog>
+<script>
+(function(){
+  'use strict';
+  const MAX=12*1024*1024;
+  const namespaces=new Set(['http://www.topografix.com/GPX/1/1','http://www.topografix.com/GPX/1/0','']);
+  function decode(buffer){
+    if(buffer.byteLength>MAX)throw Error('仅支持 12 MiB 以内的 GPX 文件。');
+    try{return new TextDecoder('utf-8',{fatal:true}).decode(buffer);}
+    catch{throw Error('请先将 GPX 另存为 UTF-8 文本。');}
+  }
+  function parse(text){
+    if(typeof text!=='string'||!text.trim())throw Error('未读到文件内容。');
+    if(text.length>MAX||new TextEncoder().encode(text).length>MAX)throw Error('仅支持 12 MiB 以内的 GPX 文件。');
+    if(/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('不支持带文档类型或实体声明的 GPX。');
+    for(let i=0,n=0;i<text.length;i++)if(text[i]==='<'&&++n>850000)throw Error('XML 节点过多，请简化扩展信息。');
+    const xml=new DOMParser().parseFromString(text,'application/xml');
+    const root=xml.documentElement;
+    if(!root||root.localName==='parsererror'||xml.getElementsByTagName('parsererror').length)
+      throw Error('XML 不完整，请检查 GPX 文件。');
+    const ns=root.namespaceURI||'';
+    if(root.localName!=='gpx'||!namespaces.has(ns))throw Error('请选择 GPX 1.0 或 1.1 文件。');
+    const version=root.getAttribute('version');
+    if(version&&!['1.0','1.1'].includes(version))throw Error('不支持此 GPX 版本。');
+    const children=(node,tag)=>{
+      const out=[];
+      for(let n=node.firstElementChild;n;n=n.nextElementSibling){
+        if(n.localName===tag){
+          if((n.namespaceURI||'')!==ns)throw Error('检测到不一致的 GPX 命名空间，无法确定轨迹结构。');
+          out.push(n);
+        }
+      }
+      return out;
+    };
+    const trks=children(root,'trk');
+    if(!trks.length)throw Error('找不到 trk 轨迹。转向点或独立地点不能表示沿路的实际线形，请导出轨迹格式。');
+    if(trks.length>128)throw Error('每个文件最多 128 条轨迹。');
+    const count=xml.getElementsByTagNameNS('*','trkpt').length;
+    if(count>100000)throw Error('一个文件最多 100,000 个轨迹点。');
+    const list=trks.map((node,ti)=>{
+      const trk='第 '+(ti+1)+' 条轨迹';
+      const rawName=children(node,'name')[0]?.textContent.trim()||'';
+      const name=rawName.replace(/[\p{Cc}\p{Cf}]/gu,' ').slice(0,100)||'未命名';
+      let points=0,missing=0;
+      try{
+        const groups=children(node,'trkseg');
+        if(!groups.length)throw Error(trk+' 没有轨迹段。');
+        if(groups.length>2000)throw Error(trk+' 超过 2,000 个连续段。');
+        const segments=groups.map((segment,si)=>{
+          const loc=trk+'、段 '+(si+1);
+          const samples=children(segment,'trkpt');
+          if(samples.length<2)throw Error(loc+' 不足两个点，无法计算连续距离。');
+          points+=samples.length;
+          return samples.map((pt,pi)=>{
+            const here=loc+'、点 '+(pi+1);
+            function decimal(raw,label,max){
+              if(typeof raw!=='string'||raw.length>80||!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw.trim())||Math.abs(Number(raw))>max)
+                throw Error(here+' 的'+label+'无效。');
+              return Number(raw);
+            }
+            const lat=decimal(pt.getAttribute('lat'),'纬度',90),lon=decimal(pt.getAttribute('lon'),'经度',180);
+            const heights=children(pt,'ele');
+            if(heights.length>1||heights[0]?.childElementCount)throw Error(here+' 的海拔字段重复或格式异常。');
+            const ele=heights.length?decimal(heights[0].textContent,'海拔',100000):null;
+            if(ele===null)missing++;
+            return {lat,lon,ele};
+          });
+        });
+        return {name,points,missing,segments};
+      }catch(err){return {name,error:err.message};}
+    });
+    return {tracks:list,ignoredRoutes:children(root,'rte').length,ignoredPlaces:children(root,'wpt').length};
+  }
+  globalThis.RidgeInput=Object.freeze({parse,decode,MAX});
+})();
+
+</script>
+<script>
+/* 水平里程按平均半径球面上的最短大圆弧计算，高程只参与剖面。 */
+(function (root) {
+  "use strict";
+
+  const R = 6371008.8;
+  const RAD = Math.PI / 180;
+
+  function checkPosition(p) {
+    if (!p || !Number.isFinite(p.lat) || Math.abs(p.lat) > 90 ||
+        !Number.isFinite(p.lon) || Math.abs(p.lon) > 180) {
+      throw new Error("轨迹点的经纬度无效或超出范围。");
+    }
+  }
+
+  function wrap(lon) {
+    return lon > 180 ? lon - 360 : lon < -180 ? lon + 360 : lon;
+  }
+
+  // 把终点投影到起点的东、北、天顶三个方向。atan2 在短边上也保留精度。
+  function arc(a, b) {
+    const lat = a.lat * RAD;
+    const dl = wrap(b.lon - a.lon);
+    // 靠近对跖点时，先投影终点的反向向量再取反，避免相消使方位漂移。
+    const sign = Math.abs(dl) > 90 ? -1 : 1;
+    const delta = (sign * b.lat - a.lat) * RAD;
+    const lng = (sign === 1 ? dl : dl - Math.sign(dl) * 180) * RAD;
+    const sin = Math.sin(lat);
+    const cos = Math.abs(a.lat) === 90 ? 0 : Math.cos(lat);
+    const cosB = Math.abs(b.lat) === 90 ? 0 : Math.cos(b.lat * RAD);
+    const offset = 2 * cosB * Math.sin(lng / 2) ** 2;
+    const east = sign * cosB * Math.sin(lng);
+    const north = sign * (Math.sin(delta) + sin * offset);
+    const norm = a.lat===b.lat&&Math.abs(a.lat)===90?0:Math.hypot(east, north);
+    const angle = Math.atan2(norm, sign * (Math.cos(delta) - cos * offset));
+    if (Math.PI - angle <= 1e-14) {
+      throw new Error("相邻轨迹点互为对跖点，无法确定唯一的路径，请补充中间点。");
+    }
+    return { angle, east, north, norm, sin, cos };
+  }
+
+  function distance(a, b) {
+    checkPosition(a);
+    checkPosition(b);
+    return R * arc(a, b).angle;
+  }
+
+  function interpolate(a, b, d) {
+    const f = (d - a.d) / (b.d - a.d);
+    const { angle, east, north, norm, sin, cos } = arc(a, b);
+    const along = Math.cos(f * angle);
+    const scale = Math.sin(f * angle) / norm;
+    const x = cos * along - sin * north * scale;
+    const y = east * scale;
+    const z = sin * along + cos * north * scale;
+    return {
+      lat: Math.atan2(z, Math.hypot(x, y)) / RAD,
+      lon: wrap(a.lon + Math.atan2(y, x) / RAD),
+      ele: a.ele === null || b.ele === null ? null : a.ele * (1 - f) + b.ele * f,
+      d, estimated: true
+    };
+  }
+
+  function split(segments, step) {
+    if (!Number.isFinite(step) || step <= 0) throw new Error("分段间隔必须是正数。");
+    if (!Array.isArray(segments) || !segments.length) throw new Error("没有可用的轨迹段。");
+    let count = 0;
+    let total = 0;
+    let correction = 0;
+    const measured = [];
+    for (const segment of segments) {
+      if (!Array.isArray(segment) || segment.length < 2) {
+        throw new Error("每个连续轨迹段至少需要两个点。");
+      }
+      count += segment.length;
+      if (count > 100000) throw new Error("轨迹点超过 100000 个，请先简化轨迹。");
+      const points = [];
+      let prev = null;
+      for (const p of segment) {
+        checkPosition(p);
+        if (p.ele != null && !Number.isFinite(p.ele)) throw new Error("轨迹点高程无效。");
+        const length = prev ? R * arc(prev, p).angle : 0;
+        if (length > 0) {
+          // 补偿长轨迹中大量短边累加的舍入误差。
+          const add = length - correction;
+          const sum = total + add;
+          correction = (sum - total) - add;
+          total = sum;
+        }
+        points.push({ lat: p.lat, lon: p.lon, ele: p.ele ?? null, d: total, estimated: false });
+        prev = p;
+      }
+      measured.push(points);
+    }
+    if (total === 0) throw new Error("轨迹总长度为零，请选择包含有效移动的轨迹。");
+
+    // 仅在 0.1 毫米以内吸附到原始采样点，防止整除时产生浮点空尾。
+    const tolerance = Math.min(0.0001, step * 1e-6);
+    const pages = Math.max(1, Math.ceil((total - tolerance) / step));
+    if (pages > 500) throw new Error("分段数量超过 500 段，请增大分段间隔。");
+    const parts = [];
+    let start = 0;
+    let lines = [];
+    let target = pages > 1 ? step : Infinity;
+    function finish(end) {
+      parts.push({ start, end, segments: lines });
+      start = end;
+      lines = [];
+      target = parts.length + 1 < pages ? (parts.length + 1) * step : Infinity;
+    }
+    for (const points of measured) {
+      // 恰好在断口换页时，下一页只使用断口右侧的起点。
+      if (points[0].d >= target - tolerance) finish(points[0].d);
+      let line = [points[0]];
+      lines.push(line);
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        // 到下一条有长度的边再换页，保留同位置的重复记录。
+        if (b.d > target + tolerance && a.d >= target - tolerance) {
+          finish(a.d);
+          line = [a];
+          lines.push(line);
+        }
+        while (b.d > target + tolerance) {
+          const cut = interpolate(a, b, target);
+          line.push(cut);
+          finish(cut.d);
+          line = [cut];
+          lines.push(line);
+        }
+        line.push(b);
+      }
+    }
+    finish(total);
+    return { total, parts };
+  }
+
+  const api = { distance, split };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.RidgeGeo = api;
+})(globalThis);
+
+</script>
+<script>
+(function(){
+  'use strict';
+  function inspect(part){
+    let low=Infinity,high=-Infinity,samples=0,estimated=0,missing=0,measuredLength=0;
+    const gaps=[];
+    for(const line of part.segments){
+      for(let i=0;i<line.length;i++){
+        const p=line[i];samples++;
+        if(p.estimated)estimated++;
+        if(p.ele==null){missing++;continue;}
+        low=Math.min(low,p.ele);high=Math.max(high,p.ele);
+        if(i&&line[i-1].ele!=null)measuredLength+=p.d-line[i-1].d;
+      }
+    }
+    for(let i=1;i<part.segments.length;i++)gaps.push(part.segments[i][0].d);
+    return {low:Number.isFinite(low)?low:null,high:Number.isFinite(high)?high:null,
+            samples,estimated,missing,measuredLength,gaps};
+  }
+  function limits(stats){
+    if(stats.low===null)return null;
+    const padding=Math.max(5,(stats.high-stats.low)/8);
+    return [Math.floor(stats.low-padding),Math.ceil(stats.high+padding)];
+  }
+  // Keep both extrema and the original order within each horizontal pixel.
+  // Separate paths on unknown elevation or a GPX track-segment boundary.
+  function profile(part,extent,w,h){
+    if(!extent)return {lines:[],markers:[]};
+    const [min,max]=extent;
+    const x=p=>Math.max(0,Math.min(w,w*(p.d-part.start)/(part.end-part.start)));
+    const y=p=>h*(max-p.ele)/(max-min);
+    const lines=[],markers=[];
+    for(const segment of part.segments){
+      let run=[],last=-1,bucket=[];
+      function emit(){
+        if(bucket.length<=4)run.push(...bucket);
+        else{
+          let a=0,b=0;
+          for(let i=1;i<bucket.length;i++){
+            if(bucket[i].ele<bucket[a].ele)a=i;
+            if(bucket[i].ele>bucket[b].ele)b=i;
+          }
+          for(const i of new Set([0,Math.min(a,b),Math.max(a,b),bucket.length-1]))run.push(bucket[i]);
+        }
+        bucket=[];
+      }
+      function flush(){
+        emit();
+        if(run.length){
+          const line=run.map(p=>[x(p),y(p)]);
+          if(line.every(p=>p[0]===line[0][0]&&p[1]===line[0][1]))markers.push(line[0]);else lines.push(line);
+          run=[];
+        }
+      }
+      for(const p of segment){
+        if(p.ele==null){flush();continue;}
+        const pixel=Math.floor(x(p));if(pixel!==last)emit();
+        bucket.push(p);last=pixel;
+      }
+      flush();
+    }
+    return {lines,markers};
+  }
+  function unitStep(raw,unit){
+    if(!['km','mi'].includes(unit)||!/^(\d{1,5})(?:\.\d{1,3})?$/.test(raw))throw Error('请输入有效间隔，保留最多三位小数。');
+    const value=Number(raw);
+    if(value<0.01||value>10000)throw Error('间隔应在 0.01 到 10,000 之间。');
+    return value*(unit==='mi'?1609.344:1000);
+  }
+  function testRoute(){
+    // Synthetic coordinates along an invented route. No personal tracks.
+    const segments=[[],[]];
+    for(let i=0;i<=560;i++){
+      const lat=0.05*Math.sin(i/56)+i*0.00027+0.005*Math.sin(i/15);
+      const lon=i*0.0013+0.025*Math.cos(i/29)+0.007*Math.sin(i/9);
+      const ele=Math.round(470+170*Math.sin(i/59)+96*Math.sin(i/22)+46*Math.sin(i/8)+
+          18*Math.sin(i/4)+6*Math.cos(i*1.99)+340*Math.exp(-(((i-290)/29)**2)));
+      segments[+(i>=315)].push({lat,lon,ele:i>430&&i<444?null:ele});
+    }
+    return {tracks:[{name:'风岭山径 · 合成演示',points:561,missing:13,segments}],ignoredRoutes:0,ignoredPlaces:0};
+  }
+  const api=Object.freeze({inspect,limits,profile,unitStep,testRoute});
+  if(typeof module==='object'&&module.exports)module.exports=api;else globalThis.RidgeProfile=api;
+})();
+
+</script>
+<script>
+/* 轨迹轮廓仅供定位分段，所有简化都在显示坐标上进行。 */
+(function (root) {
+  "use strict";
+
+  function project(parts) {
+    let west = Infinity, east = -Infinity, south = Infinity, north = -Infinity;
+    let previous, x = 0;
+    const pages = parts.map(part => part.segments.map(line => line.map(p => {
+      if (!Number.isFinite(p.lon) || !Number.isFinite(p.lat)) throw Error("轨迹坐标无效。");
+      // 沿途展开经度。切点可重复，断口两侧保留各自的子路径。
+      if (previous) {
+        const delta = p.lon - previous.lon;
+        x += delta > 180 ? delta - 360 : delta < -180 ? delta + 360 : delta;
+      }
+      previous = p;
+      west = Math.min(west, x);
+      east = Math.max(east, x);
+      south = Math.min(south, p.lat);
+      north = Math.max(north, p.lat);
+      return [x, p.lat];
+    })));
+    const cos = Math.cos((south + north) * Math.PI / 360);
+    const span = Math.max((east - west) * cos / 288, (north - south) / 148) || 1;
+    for (const page of pages) for (const line of page) for (const p of line) {
+      p[0] = Math.round((160 + (p[0] - (east + west) / 2) * cos / span) * 10) / 10;
+      p[1] = Math.round((90 - (p[1] - (north + south) / 2) / span) * 10) / 10;
+    }
+    return pages;
+  }
+
+  // 异常密集时改用 2 像素网格，逐边标记后合并同行相邻格。
+  // 这样反复折返也能限制 SVG 大小，无须跳过整段或跨断口抽样。
+  function densePath(lines) {
+    const grid = new Uint8Array(160 * 90);
+    for (const line of lines) {
+      let [x, y] = line[0];
+      for (const [u, v] of line) {
+        const n = Math.max(1, Math.ceil(Math.max(Math.abs(u - x), Math.abs(v - y)) / 2));
+        for (let i = 0; i <= n; i++) {
+          const col = Math.round((x + (u - x) * i / n) / 2);
+          const row = Math.round((y + (v - y) * i / n) / 2);
+          grid[row * 160 + col] = 1;
+        }
+        x = u;
+        y = v;
+      }
+    }
+    let d = "";
+    for (let row = 0; row < 90; row++) {
+      for (let col = 0; col < 160; col++) {
+        if (!grid[row * 160 + col]) continue;
+        const start = col;
+        while (col < 159 && grid[row * 160 + col + 1]) col++;
+        d += "M" + start * 2 + "," + row * 2 + "h" + (col - start) * 2;
+      }
+    }
+    return d;
+  }
+
+  function path(lines, source = lines) {
+    let d = "";
+    for (let index = 0; index < lines.length; index++) {
+      const line = lines[index];
+      let last = line[0];
+      // geo.split 仅在同一连续段内共享切点对象。同坐标的断口仍需另起一笔。
+      if (index === 0 || source[index - 1].at(-1) !== source[index][0]) d += "M" + last;
+      for (let i = 1; i < line.length; i++) {
+        const p = line[i];
+        if (i + 1 < line.length && Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.7) continue;
+        d += "L" + p;
+        if (d.length > 50000) return densePath(lines);
+        last = p;
+      }
+    }
+    return d;
+  }
+
+  function draw(result, active) {
+    const pages = project(result.parts);
+    const selected = pages[active];
+    const [sx, sy] = selected[0][0];
+    const [ex, ey] = selected.at(-1).at(-1);
+    const route = path(pages.flat(), result.parts.flatMap(part => part.segments));
+    const focus = pages.length === 1 ? route : path(selected);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 320 180" role="img" aria-label="轨迹轮廓，橙色为选中段">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="${route}" stroke="#8da7a5" stroke-width="3"/>
+        <path d="${focus}" stroke="#eb612d" stroke-width="4.5"/>
+      </g>
+      <circle cx="${sx}" cy="${sy}" r="4.5" fill="white" stroke="#eb612d" stroke-width="2.5"/>
+      <circle cx="${ex}" cy="${ey}" r="5" fill="#eb612d" stroke="white" stroke-width="2"/>
+    </svg>`;
+  }
+
+  const api = Object.freeze({draw});
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.RidgeOutline = api;
+})(globalThis);
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const P=RidgeProfile;
+  const f=n=>Number(n.toFixed(2));
+  function dist(n,scale=1000,span=100000){
+    const v=n/scale;
+    if(v===0)return '0';
+    const places=Math.min(9,Math.max(3,Math.ceil(-Math.log10(span/scale))+1));
+    return String(Number(v.toFixed(places)));
+  }
+  function points(line){
+    return 'M'+line.map(([x,y])=>f(x)+' '+f(y)).join('L');
+  }
+  function shape(part,extent,w,h,color,fill){
+    const {lines,markers}=P.profile(part,extent,w,h);
+    const line=lines.map(points).join('');
+    const area=lines.map(p=>points(p)+'V'+h+'H'+f(p[0][0])+'Z').join('');
+    const dots=markers.map(([x,y])=>'M'+f(x)+' '+f(y)+'h0.1').join('');
+    return `<path d="${area}" fill="${fill}"/>
+      <path d="${line}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${dots}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  function mini(part){
+    const stats=P.inspect(part),ext=P.limits(stats);
+    if(!ext)return '无海拔';
+    return `<svg viewBox="0 0 110 36" aria-hidden="true">${shape(part,ext,110,36,'#297f73','#d3e9e1')}</svg>`;
+  }
+  function interval(wide,width){
+    const left=width<400?40:52,right=width<400?9:17;
+    const w=width-left-right,h=wide?(width>760?170:138):150;
+    return {left,right,w,h};
+  }
+  function draw(id,part,scale,selection=null){
+    const host=document.getElementById(id);
+    const width=Math.max(210,Math.floor(host.clientWidth)),wide=id==='wide';
+    const {w,h,left}=interval(wide,width);
+    const info=P.inspect(part),ext=P.limits(info);
+    const x=d=>Math.max(0,Math.min(w,(d-part.start)/(part.end-part.start)*w));
+    const accent='#dd5823',stroke=wide?'#136a64':'#1b716a';
+    const unit=scale===1000?'km':'mi';
+    const text=(a,b,v,anchor='middle')=>`<text x="${f(a)}" y="${f(b)}" text-anchor="${anchor}" fill="#536d69" font-size="11.5">${v}</text>`;
+    const grid=[],labels=[];
+    if(ext){
+      for(let i=0;i<=3;i++){
+        const y=h*i/3;
+        grid.push(`<path d="M0 ${f(y)}H${w}" stroke="#dce6df" stroke-dasharray="3 4"/>`);
+        const n=Math.round(ext[1]-(ext[1]-ext[0])*i/3);
+        labels.push(text(-6,y+4,n+(i||width<400?'':' m'),'end'));
+      }
+    }
+    const span=part.end-part.start;
+    const ticks=Math.min(8,Math.max(1,Math.floor(w/(span<20?175:115))));
+    for(let i=0;i<=ticks;i++){
+      const d=part.start+(part.end-part.start)*i/ticks;
+      const x0=w*i/ticks;
+      grid.push(`<path d="M${f(x0)} 0V${h}" stroke="#e7ede9"/>`);
+      labels.push(text(x0,h+19,dist(d,scale,span)+(i===ticks?' '+unit:''),!i?'start':i===ticks?'end':'middle'));
+    }
+    const rect=(x1,x2,fill)=>`<rect x="${f(x1)}" width="${f(Math.max(.5,x2-x1))}" y="0" height="${h}" fill="${fill}"/>`;
+    const misses=[];
+    for(const seg of part.segments){
+      for(let i=1;i<seg.length;i++)if(seg[i].ele===null||seg[i-1].ele===null){
+        const a=x(seg[i-1].d),b=x(seg[i].d);
+        if(misses.length&&a<=misses.at(-1)[1]+.5)misses.at(-1)[1]=b;
+        else misses.push([a,b]);
+      }
+    }
+    const gaps=info.gaps.map(d=>'M'+f(x(d))+' 0v'+h).join('');
+    const stripe='url(#'+id+'-hatch)',grad='url(#'+id+'-linear)';
+    let bands='';
+    if(selection){
+      const from=x(selection.start),to=x(selection.end);
+      bands=rect(from,to,'#ffbb7b55')+`<path d="M${f(from)} 0v${h}M${f(to)} 0v${h}" stroke="${accent}" stroke-width="1.7"/>`;
+    }
+    host.innerHTML=`<svg viewBox="0 0 ${width} ${h+40}" role="img" aria-label="${ext?'海拔剖面，纵轴单位米':'此段无海拔数据'}">
+      <defs><pattern id="${id}-hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#ced6d1"/></pattern>
+      <linearGradient id="${id}-linear" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3c9585" stop-opacity=".55"/><stop offset="1" stop-color="#8bcab3" stop-opacity=".17"/></linearGradient></defs>
+      <g transform="translate(${left},12)">${grid.join('')}${misses.map(([a,b])=>rect(a,b,stripe)).join('')}
+      ${ext?shape(part,ext,w,h,stroke,grad):''}${bands}
+      <path d="${gaps}" stroke="#a54324" stroke-dasharray="5 3" stroke-width="2"/>
+      ${labels.join('')}${ext?'':text(w/2,h/2,'此段无海拔数据')}
+      ${wide?'':`<g id="hair" pointer-events="none"><line x1="0" x2="0" y1="0" y2="${h}" stroke="#a24c24" stroke-dasharray="2 3"/><circle cx="0" cy="0" r="4.5" fill="#eb612d" stroke="#fff" stroke-width="1.5"/></g>`}
+      </g></svg>`;
+    const meter=pixel=>part.start+(part.end-part.start)*Math.min(1,Math.max(0,(pixel-left)/w));
+    if(!wide)meter.mark=p=>{
+      const hair=host.querySelector('#hair'),dot=hair.querySelector('circle');
+      hair.setAttribute('transform','translate('+f(x(p.d))+',0)');
+      if(p.ele===null||!ext)dot.setAttribute('visibility','hidden');
+      else{
+        dot.setAttribute('visibility','visible');
+        dot.setAttribute('cy',f(h*(ext[1]-p.ele)/(ext[1]-ext[0])));
+      }
+    };
+    return meter;
+  }
+  globalThis.RidgeChart=Object.freeze({mini,draw,dist});
+})();
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+
+  const MAX_PARTS = 500;
+  const locationWarning = '导出文件仍含精确位置，分享前请检查路线和起终点。';
+
+  function name(index) {
+    if (!Number.isInteger(index) || index < 1 || index > MAX_PARTS) {
+      throw new RangeError('分段编号应在 1 至 500 之间。');
+    }
+    return 'part-' + String(index).padStart(3, '0') + '.gpx';
+  }
+
+  // XML Schema decimals cannot use the exponent notation JS emits for tiny values.
+  function decimal(value, minPlaces = 0) {
+    if (!Number.isFinite(value)) throw new RangeError('导出数据包含无效数值。');
+    const [mantissa, exponent = '0'] = String(Math.abs(value)).split('e');
+    const [whole, fraction = ''] = mantissa.split('.');
+    const digits = whole + fraction;
+    const position = whole.length + Number(exponent);
+    const integer = position <= 0 ? '0' : digits.slice(0, position).padEnd(position, '0');
+    const tail = ('0'.repeat(Math.max(0, -position)) + digits.slice(Math.max(0, position)))
+      .padEnd(minPlaces, '0');
+    return (value < 0 ? '-' : '') + integer + (tail ? '.' + tail : '');
+  }
+
+  function gpx(part, index) {
+    const title = name(index).slice(0, -4);
+    if (!Array.isArray(part.segments) || !part.segments.length) {
+      throw new RangeError('没有可导出的轨迹。');
+    }
+    const lines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="Ridgeline">',
+      '  <trk>',
+      '    <name>' + title + '</name>'
+    ];
+    for (const segment of part.segments) {
+      if (!Array.isArray(segment) || !segment.length) throw new RangeError('轨迹段为空。');
+      lines.push('    <trkseg>');
+      for (const {lat, lon, ele} of segment) {
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) ||
+            Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+          throw new RangeError('导出坐标超出有效范围。');
+        }
+        // +180 and -180 denote the same meridian. GPX excludes +180.
+        const point = '      <trkpt lat="' + decimal(lat, 9) +
+          '" lon="' + decimal(lon === 180 ? -180 : lon, 9) + '"';
+        lines.push(point + (ele == null ? '/>' : '><ele>' + decimal(ele) + '</ele></trkpt>'));
+      }
+      lines.push('    </trkseg>');
+    }
+    lines.push('  </trk>', '</gpx>', '');
+    return lines.join('\n');
+  }
+
+  function indexRow(part, index) {
+    const {start, end, segments} = part;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start) {
+      throw new RangeError('分段里程无效。');
+    }
+    let points = 0, estimated = 0, low = Infinity, high = -Infinity;
+    for (const segment of segments) {
+      for (const point of segment) {
+        points++;
+        if (point.estimated) estimated++;
+        if (point.ele != null) {
+          low = Math.min(low, point.ele);
+          high = Math.max(high, point.ele);
+        }
+      }
+    }
+    // Keep sub-millimetre remainders visible, without reporting unnecessary
+    // decimal places for ordinary sections.
+    const metres = value => decimal(end-start<0.001 ? value : Number(value.toFixed(3)));
+    return [index, name(index), metres(start), metres(end), metres(end - start),
+      segments.length, points, estimated, low === Infinity ? '' : decimal(low),
+      high === -Infinity ? '' : decimal(high)].join(',');
+  }
+
+  const crcTable = Uint32Array.from({length: 256}, (_, n) => {
+    for (let bit = 0; bit < 8; bit++) n = (n >>> 1) ^ (n & 1 ? 0xedb88320 : 0);
+    return n;
+  });
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function zip(parts) {
+    if (!Array.isArray(parts) || parts.length < 1 || parts.length > MAX_PARTS) {
+      throw new RangeError('可导出 1 至 500 个分段。');
+    }
+    const encoder = new TextEncoder();
+    const files = [];
+    let localSize = 0, directorySize = 0;
+    function add(filename, content) {
+      const path = encoder.encode(filename);
+      const data = encoder.encode(content);
+      files.push({path, data, offset: localSize, crc: crc32(data)});
+      localSize += 30 + path.length + data.length;
+      directorySize += 46 + path.length;
+    }
+    const rows = ['index,filename,start_m,end_m,distance_m,segments,points,estimated_points,min_ele_m,max_ele_m'];
+    for (let i = 0; i < parts.length; i++) {
+      add(name(i + 1), gpx(parts[i], i + 1));
+      rows.push(indexRow(parts[i], i + 1));
+    }
+    add('index.csv', rows.join('\r\n') + '\r\n');
+    const size = localSize + directorySize + 22;
+    if (size > 0xffffffff) throw new RangeError('导出文件超出 ZIP 容量。');
+    const bytes = new Uint8Array(size);
+    const view = new DataView(bytes.buffer);
+    let pos = 0;
+    function u16(n) { view.setUint16(pos, n, true); pos += 2; }
+    function u32(n) { view.setUint32(pos, n, true); pos += 4; }
+    function append(data) { bytes.set(data, pos); pos += data.length; }
+
+    // ZIP32, STORE. Use a fixed DOS date to avoid embedding the export time.
+    function header(file, central) {
+      u32(central ? 0x02014b50 : 0x04034b50);
+      if (central) u16(20);
+      u16(20); u16(0x0800); u16(0);
+      u16(0); u16(33); // 1980-01-01 00:00
+      u32(file.crc); u32(file.data.length); u32(file.data.length);
+      u16(file.path.length); u16(0);
+      if (central) {
+        u16(0); u16(0); u16(0); u32(0); u32(file.offset);
+      }
+      append(file.path);
+    }
+    for (const file of files) {
+      header(file, false);
+      append(file.data);
+    }
+    for (const file of files) header(file, true);
+    u32(0x06054b50); u16(0); u16(0);
+    u16(files.length); u16(files.length);
+    u32(directorySize); u32(localSize); u16(0);
+    return bytes;
+  }
+
+  const api = Object.freeze({gpx, name, zip, locationWarning});
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.RidgeExport = api;
+})(globalThis);
+
+</script>
+<script>
+(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const P=RidgeProfile,G=RidgeGeo,C=RidgeChart,E=RidgeExport;
+  let file,track,whole,result,active=0,scale=1000,toDistance=null;
+  let revision=0,timer,probe=null,points=[];
+  const unit=()=>scale===1000?'km':'mi';
+  const distance=n=>(n>0&&n<1?(n<0.000001?'不足 0.000001':String(Number(n.toFixed(6))))+' m':C.dist(n,scale,n)+' '+unit());
+  const band=p=>C.dist(p.start,scale,p.end-p.start)+' – '+C.dist(p.end,scale,p.end-p.start)+' '+unit();
+  const num=n=>String(n+1).padStart(2,'0');
+  const height=n=>n===null?'—':Math.round(n)+' m';
+  function close(){$('dialog').close();}
+  function clear(message=''){
+    clearTimeout(timer);result=null;toDistance=null;
+    $('error').hidden=!message;$('error').textContent=message;
+    $('dash').hidden=true;$('zip').disabled=true;
+    if($('dialog').open)close();
+  }
+  function showDialog(title,body,action){
+    $('dt').textContent=title;$('body').innerHTML=body;
+    $('buttons').hidden=!action;$('buttons').replaceChildren();
+    if(action){
+      const cancel=document.createElement('button'),go=document.createElement('button');
+      cancel.textContent='取消';cancel.onclick=close;
+      go.textContent='确认下载';go.className='open';go.id='confirm';
+      go.onclick=()=>{try{action();close();}catch(err){$('body').textContent=err.message;$('buttons').hidden=true;}};
+      $('buttons').append(cancel,go);
+    }
+    $('dialog').showModal();
+  }
+  $('close').onclick=close;
+  $('help').onclick=()=>showDialog('计算与文件范围',`<h3>长度如何计算</h3>
+    <p>沿原始点序累加水平球面距离，取平均地球半径 6,371,008.8 米。单位切换会按新单位解释输入数值。海拔不计入距离。单边横跨多个界点时，按最短大圆弧插入多个点。末段保留余量，0.1 毫米以内的尾差允许合并。</p>
+    <h3>断口与海拔</h3><p>轨迹各连续段独立，断口不连线、不增加里程。恰好落在断口时，前后段各自保留原端点。切点的海拔只有在两端都已知时才按距离比例估算。阴影斜纹表示没有连续海拔，纵轴单位为米，局部图单独缩放。</p>
+    <h3>输入与输出</h3><p>UTF-8 GPX 1.0 / 1.1，最多 12 MiB，10 万点，每条轨迹最多 2,000 个连续段，每段至少两点。仅处理指定轨迹的 trkseg 和 trkpt，不连接路线点。一次可拆 500 份，间隔 0.01–10,000 公里或英里。</p>
+    <p>ZIP 含编号 GPX 和 index.csv，里程和海拔均按米记录。GPX 仅保留轨迹位置及可用海拔，既有和插入的高程在导出文件中使用相同字段。请保留原文件。轮廓图没有地理底图，不能用于导航。</p>`);
+  function getFile(name,mime,content){
+    const url=URL.createObjectURL(new Blob([content],{type:mime}));
+    const a=document.createElement('a');a.href=url;a.download=name;
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  function save(all){
+    if(!result)return;
+    const group=result,index=active;
+    showDialog('下载分段文件',`<p>${all?'共 '+group.parts.length+' 份 GPX 和一份里程清单，合并为 ZIP。':'第 '+(index+1)+' 段，'+band(group.parts[index])+'。'}</p>
+      <p><b>${E.locationWarning}</b></p><p>将移除时间、名称和扩展。切点可能是插值结果，不能用于还原原始记录。</p>`,()=>{
+      if(all)getFile('ridgeline-'+group.parts.length+'.zip','application/zip',E.zip(group.parts));
+      else getFile(E.name(index+1),'application/gpx+xml',E.gpx(group.parts[index],index+1));
+    });
+  }
+  $('zip').onclick=()=>save(true);$('single').onclick=()=>save(false);
+  function inspect(index){
+    if(!result||!probe||!points[index])return;
+    const p=points[index];
+    $('cursor').value=index;probe.mark(p);
+    const location=C.dist(p.d,scale,result.parts[active].end-result.parts[active].start)+' '+unit();
+    const source=p.estimated?'插值点':'输入点';
+    $('position').textContent=source+' '+(index+1)+' / '+points.length+'　·　'+location+'　·　'+(p.ele===null?'无海拔':Number(p.ele.toFixed(2))+' m');
+    $('cursor').setAttribute('aria-valuetext',$('position').textContent);
+  }
+  $('cursor').oninput=()=>inspect(Number($('cursor').value));
+  function inspectNearest(e){
+    if(!result||!probe)return;
+    const d=probe(e.clientX-$('zoom').getBoundingClientRect().left);
+    let lo=0,hi=points.length-1;
+    while(lo<hi){
+      const mid=(lo+hi)>>1;
+      if(points[mid].d<d)lo=mid+1;else hi=mid;
+    }
+    if(lo>0&&d-points[lo-1].d<points[lo].d-d)lo--;
+    inspect(lo);
+  }
+  $('zoom').onpointermove=inspectNearest;$('zoom').onpointerdown=inspectNearest;
+  function plots(){
+    if(!result)return;
+    const part=result.parts[active];
+    toDistance=C.draw('wide',whole,scale,part);
+    probe=C.draw('zoom',part,scale);inspect(Number($('cursor').value));
+  }
+  function select(i,focus=false){
+    if(!result||i<0||i>=result.parts.length)return;
+    active=i;
+    const part=result.parts[i],stats=P.inspect(part);
+    $('prev').disabled=!i;$('next').disabled=i===result.parts.length-1;
+    $('jump').value=String(i);
+    $('range').textContent='第 '+num(i)+' 段';
+    $('piece').textContent=E.name(i+1);
+    $('selected').textContent='已选 '+band(part);
+    const values=[
+      ['本段长度',distance(part.end-part.start)],['最低海拔',height(stats.low)],
+      ['最高海拔',height(stats.high)],['轨迹点 / 插值',stats.samples+' / '+stats.estimated]
+    ];
+    $('numbers').innerHTML=values.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
+    const msg=[];
+    if(stats.gaps.length)msg.push('本段有 '+stats.gaps.length+' 处断口，导出保留 '+part.segments.length+' 个连续段。');
+    if(stats.missing)msg.push('有 '+stats.missing+' 个点没有海拔，图中不补零。');
+    if(stats.estimated)msg.push('本段含 '+stats.estimated+' 个插值切点。');
+    if(track.missing||whole.segments.length>1){
+      const before=i>0&&part.segments[0][0]!==result.parts[i-1].segments.at(-1).at(-1);
+      const after=i<result.parts.length-1&&part.segments.at(-1).at(-1)!==result.parts[i+1].segments[0][0];
+      if(before||after)msg.push('分界与轨迹断口重合，前后文件不共享该切点。');
+    }
+    $('notes').textContent=msg.join(' ');
+    points=part.segments.flat();
+    $('cursor').max=points.length-1;$('cursor').value=0;
+    $('outline').innerHTML=RidgeOutline.draw(result,active);
+    plots();
+    const list=$('list'),old=list.querySelector('[aria-current=true]'),item=list.children[i];
+    if(old)old.removeAttribute('aria-current');item.setAttribute('aria-current','true');
+    const rect=item.getBoundingClientRect(),bounds=list.getBoundingClientRect();
+    if(rect.bottom>bounds.bottom)list.scrollTop+=rect.bottom-bounds.bottom;
+    if(rect.top<bounds.top)list.scrollTop+=rect.top-bounds.top;
+    if(focus)item.focus({preventScroll:true});
+  }
+  function render(){
+    if(!track)return;
+    clear();
+    if(track.error)return clear(track.error);
+    try{
+      scale=$('unit').value==='km'?1000:1609.344;
+      const step=P.unitStep($('step').value.trim(),$('unit').value);
+      if(!whole)whole=G.split(track.segments,1e16).parts[0];
+      const model=G.split(track.segments,step);
+      result=model;
+      const n=model.parts.length;
+      $('count').textContent='· '+n;
+      $('distance').textContent=distance(model.total);
+      const notes=['点击剖面选段'];
+      if(whole.segments.length>1)notes.push((whole.segments.length-1)+' 处断口');
+      if(track.missing)notes.push(track.missing+' 点无海拔');
+      $('wideHelp').textContent=notes.join('　·　');
+      $('jump').replaceChildren(...model.parts.map((_,i)=>new Option(num(i),String(i))));
+      $('list').innerHTML=model.parts.map((part,i)=>{
+        const st=P.inspect(part);
+        const note=st.low===null?'无海拔':Math.round(st.low)+' – '+Math.round(st.high)+' m';
+        return `<button class="segment" data-index="${i}"><span class="n">${num(i)}</span>
+          <span><strong>${band(part)}</strong><small>${note}${st.gaps.length?' · 有断口':''}</small></span>
+          <span class="mini">${C.mini(part)}</span></button>`;
+      }).join('');
+      $('dash').hidden=false;$('zip').disabled=false;
+      select(0);
+    }catch(err){clear(err.message);}
+  }
+  function choose(index){
+    whole=null;track=file.tracks[index];
+    $('title').textContent=track.name;
+    const ignored=file.ignoredRoutes+file.ignoredPlaces;
+    $('stats').textContent=track.error?'轨迹待核':track.points.toLocaleString('zh-CN')+' 个点 · '+
+      track.segments.length+' 个连续段'+(ignored?' · 已忽略路线与独立地点':'');
+    render();
+  }
+  function install(input,demo){
+    clear();file=input;track=null;whole=null;
+    $('type').textContent=demo?'合成示例':'本地 GPX';
+    $('switch').hidden=input.tracks.length===1;
+    $('tracks').replaceChildren(...input.tracks.map((t,i)=>new Option((i+1)+' · '+t.name,String(i))));
+    if(input.tracks.length===1)return choose(0);
+    $('tracks').prepend(new Option('请选择轨迹',''));$('tracks').value='';
+    $('title').textContent='文件内有 '+input.tracks.length+' 条轨迹';
+    $('stats').textContent='请先选择一条，分别拆分';
+    $('tracks').options[0].disabled=true;$('tracks').focus();
+  }
+  $('file').onchange=async ev=>{
+    const input=ev.target,chosen=input.files[0];input.value='';if(!chosen)return;
+    const ticket=++revision;file=null;track=null;whole=null;clear();
+    $('switch').hidden=true;$('type').textContent='本地 GPX';$('title').textContent='正在读取…';$('stats').textContent='';
+    try{
+      if(chosen.size>RidgeInput.MAX)throw Error('文件超过 12 MiB。');
+      const buffer=await chosen.arrayBuffer();if(ticket!==revision)return;
+      install(RidgeInput.parse(RidgeInput.decode(buffer)),false);
+    }catch(err){if(ticket===revision){$('title').textContent='无法打开这份 GPX';clear(err.message);}}
+  };
+  function demo(){
+    revision++;$('unit').value='km';$('step').value='10';install(P.testRoute(),true);
+  }
+  $('tracks').onchange=()=>{if(file&&$('tracks').value!=='')choose(Number($('tracks').value));};
+  $('reset').onclick=demo;
+  $('step').oninput=()=>{if(track){clear();timer=setTimeout(render,180);}};
+  $('step').onkeydown=e=>{if(e.key==='Enter')render();};
+  $('unit').onchange=render;
+  $('jump').onchange=()=>select(Number($('jump').value));
+  $('wide').onclick=e=>{
+    if(!result||!toDistance)return;
+    const d=toDistance(e.clientX-$('wide').getBoundingClientRect().left);
+    const i=result.parts.findIndex(p=>d<p.end);
+    select(i<0?result.parts.length-1:i);
+  };
+  $('list').onclick=e=>{
+    const item=e.target.closest('button[data-index]');if(item)select(Number(item.dataset.index));
+  };
+  $('list').onkeydown=e=>{
+    if(!result||!['ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();select(Number(e.target.dataset.index)+(e.key==='ArrowDown'?1:-1),true);
+  };
+  $('prev').onclick=()=>select(active-1);$('next').onclick=()=>select(active+1);
+  let width;
+  new ResizeObserver(entries=>{
+    const w=Math.floor(entries[0].contentRect.width);
+    if(w>0&&w!==width){width=w;plots();}
+  }).observe($('wide'));
+  demo();
+})();
+
+</script>
+</body></html>
+<!--
+MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 phonru
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.
+-->

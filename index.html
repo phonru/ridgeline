@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>等程 · GPX 定距拆分</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="input.js"></script><script defer src="geo.js"></script>
+<script defer src="profile.js"></script><script defer src="outline.js"></script>
+<script defer src="chart.js"></script><script defer src="export.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><svg width="41" height="37" viewBox="0 0 41 37" aria-hidden="true">
+  <circle cx="30" cy="10" r="6" fill="#ea692d"/><path d="M2 29 16 5l13 24Zm19-3 9-12 9 15" fill="none" stroke="#125b58" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m10 29 6-10 5 10" fill="none" stroke="#125b58" stroke-width="3"/></svg>等程</div>
+  <span class="slogan">GPX 定距拆分</span>
+  <nav><button id="help">计算说明</button><button id="reset">模拟轨迹</button>
+    <label class="open">打开 GPX<input id="file" type="file" accept=".gpx,application/gpx+xml" aria-label="打开 GPX 文件"></label>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="info">
+    <div><div class="trail"><span id="type"></span><span id="stats"></span></div><h1 id="title"></h1></div>
+    <div class="actions">
+      <label class="choice" hidden id="switch">选择轨迹<select id="tracks"></select></label>
+      <label>每段长度<input type="text" id="step" inputmode="decimal" value="10" maxlength="12" autocomplete="off"></label>
+      <select id="unit" aria-label="距离单位"><option value="km">公里</option><option value="mi">英里</option></select>
+      <button id="zip" class="open">全部下载 ZIP</button>
+    </div>
+  </section>
+  <div id="error" role="alert" hidden></div>
+  <section id="dash">
+    <section class="overview">
+      <div class="head"><div class="together"><h2>全程海拔</h2><span id="distance"></span></div>
+        <div class="legend"><span>选中区间</span><span>轨迹断口</span><span>无海拔数据</span></div>
+      </div>
+      <div id="wide" aria-label="全程海拔，点击选择分段"></div>
+      <div class="row"><span id="wideHelp"></span><span id="selected" role="status"></span></div>
+    </section>
+    <div class="lower">
+      <section class="detail">
+        <div class="head">
+          <div class="together"><h2 id="range"></h2><span id="piece"></span></div>
+          <div class="controls"><button id="prev" aria-label="上一段">←</button><button id="next" aria-label="下一段">→</button><button id="single">下载此段 GPX</button></div>
+        </div>
+        <div id="numbers"></div>
+        <div class="plots">
+          <div><h3>分段海拔 <small>横轴为累计距离</small></h3>
+            <div id="zoom"></div>
+            <div class="probe">
+              <input id="cursor" type="range" min="0" step="1" aria-label="逐点查看分段高度">
+              <output id="position" for="cursor"></output>
+            </div>
+          </div>
+          <div><h3>轨迹轮廓 <small>仅示意</small></h3><div id="outline"></div></div>
+        </div>
+        <div id="notes"></div>
+      </section>
+      <section class="list">
+        <div class="head"><h2>分段清单 <span id="count"></span></h2><label>跳到<select id="jump" aria-label="跳到分段"></select></label></div>
+        <div id="list" aria-label="分段选择"></div>
+      </section>
+    </div>
+    <footer><strong>只在本地计算。</strong> 下载的文件保留精确位置，只含轨迹和可用海拔。移除时间、扩展和原名称。请勿用于导航或判断通行条件。</footer>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dt">
+  <div class="head"><h2 id="dt"></h2><button id="close" aria-label="关闭">×</button></div>
+  <div id="body"></div>
+  <div id="buttons"></div>
+</dialog>
+</body></html>
